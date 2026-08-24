@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#020208">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Flowers Blooming</title>
+
+<style>
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --dark-color: #020208;
+  --stem-color: #1a4325;
+  --glow-color: rgba(240, 160, 200, 0.4);
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  background: var(--dark-color);
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  perspective: 1000px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.night {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(10px);
+  background-image:
+    radial-gradient(ellipse at top, transparent 0%, var(--dark-color)),
+    radial-gradient(ellipse at bottom, rgba(30, 10, 40, 0.6), var(--dark-color));
+  pointer-events: none;
+}
+
+.hint {
+  position: fixed;
+  top: max(5%, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(0.72rem, 2.5vw, 1rem);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-align: center;
+  pointer-events: none;
+  z-index: 100;
+  animation: pulse-text 2s infinite alternate;
+}
+
+.flowers-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.flower {
+  position: absolute;
+  bottom: 0;
+  transform-origin: bottom center;
+  will-change: transform;
+  -webkit-transform-origin: bottom center;
+}
+
+.flower__line {
+  width: 1.2vmin;
+  min-width: 3px;
+  background-image: linear-gradient(to top, transparent 10%, var(--stem-color), #2d6a4f);
+  border-radius: 4px;
+  animation: grow-stem 2s ease-out forwards;
+  transform-origin: bottom center;
+  -webkit-transform-origin: bottom center;
+}
+
+.flower__leafs {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  animation: blooming-flower 1.8s 1.8s ease-out forwards;
+  opacity: 0;
+  transform: scale(0);
+  -webkit-transform: scale(0);
+}
+
+.flower__leaf {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 7vmin;
+  height: 10vmin;
+  min-width: 24px;
+  min-height: 34px;
+  border-radius: 51% 49% 47% 53% / 44% 45% 55% 56%;
+  transform-origin: bottom center;
+  -webkit-transform-origin: bottom center;
+  opacity: 0.9;
+  box-shadow: 0 0 2vmin var(--glow-color);
+}
+
+.flower__leaf--1 { transform: translate(-50%, -100%) rotate(0deg); }
+.flower__leaf--2 { transform: translate(-50%, -100%) rotate(45deg); }
+.flower__leaf--3 { transform: translate(-50%, -100%) rotate(90deg); }
+.flower__leaf--4 { transform: translate(-50%, -100%) rotate(135deg); }
+.flower__leaf--5 { transform: translate(-50%, -100%) rotate(180deg); }
+.flower__leaf--6 { transform: translate(-50%, -100%) rotate(225deg); }
+.flower__leaf--7 { transform: translate(-50%, -100%) rotate(270deg); }
+.flower__leaf--8 { transform: translate(-50%, -100%) rotate(315deg); }
+
+.flower__white-circle {
+  position: absolute;
+  left: 50%;
+  top: -50%;
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  width: 3.5vmin;
+  height: 3.5vmin;
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 0 3vmin #ffeb3b;
+}
+
+.sparkle {
+  position: absolute;
+  width: 0.6vmin;
+  height: 0.6vmin;
+  min-width: 3px;
+  min-height: 3px;
+  background-color: #ffd700;
+  border-radius: 50%;
+  box-shadow: 0 0 1vmin #fff, 0 0 2vmin #ffd700;
+  animation: float-up 5s infinite linear;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@keyframes grow-stem {
+  0% { height: 0; }
+  100% { height: var(--target-height); }
+}
+
+@keyframes blooming-flower {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-30deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(var(--base-angle)); }
+  50% { transform: rotate(calc(var(--base-angle) + 3deg)); }
+}
+
+@keyframes float-up {
+  0% {
+    transform: translateY(0) scale(0);
+    opacity: 0;
+  }
+  50% { opacity: 0.8; }
+  100% {
+    transform: translateY(-80vh) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-text {
+  from { opacity: 0.3; }
+  to { opacity: 0.8; }
+}
+
+@media (max-width: 600px) {
+  .hint {
+    letter-spacing: 1.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flower,
+  .flower__line,
+  .flower__leafs,
+  .sparkle,
+  .hint {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="night"></div>
+<div class="hint">Tap anywhere to grow flowers</div>
+<div class="flowers-container" id="container"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var container = document.getElementById("container");
+
+  var colorPalettes = [
+    "linear-gradient(to top, #8a2387, #e94057, #f27121)",
+    "linear-gradient(to top, #4568dc, #b06ab3)",
+    "linear-gradient(to top, #ff0844, #ffb199)",
+    "linear-gradient(to top, #f12711, #f5af19)",
+    "linear-gradient(to top, #b92b27, #1565c0)",
+    "linear-gradient(to top, #da22ff, #9733ee)"
+  ];
+
+  var MAX_FLOWERS = 30;
+
+  function randomItem(array) {
+    return array[Math.floor(Math.random() * array.length)];
+  }
+
+  function createFlower(x, targetY) {
+    if (container.children.length >= MAX_FLOWERS) {
+      container.removeChild(container.firstElementChild);
+    }
+
+    var windowHeight = window.innerHeight || document.documentElement.clientHeight;
+    var safeY = Math.max(0, Math.min(targetY, windowHeight));
+    var stemHeight = Math.max(20, windowHeight - safeY);
+    var angle = (Math.random() - 0.5) * 20;
+    var gradient = randomItem(colorPalettes);
+
+    var flower = document.createElement("div");
+    flower.className = "flower";
+    flower.style.left = x + "px";
+    flower.style.setProperty("--base-angle", angle + "deg");
+    flower.style.animation =
+      "sway " + (3 + Math.random() * 2) + "s infinite alternate ease-in-out";
+
+    var line = document.createElement("div");
+    line.className = "flower__line";
+    line.style.setProperty("--target-height", stemHeight + "px");
+
+    var leafs = document.createElement("div");
+    leafs.className = "flower__leafs";
+
+    for (var i = 1; i <= 8; i++) {
+      var leaf = document.createElement("div");
+      leaf.className = "flower__leaf flower__leaf--" + i;
+      leaf.style.backgroundImage = gradient;
+      leafs.appendChild(leaf);
+    }
+
+    var center = document.createElement("div");
+    center.className = "flower__white-circle";
+    leafs.appendChild(center);
+
+    flower.appendChild(leafs);
+    flower.appendChild(line);
+    container.appendChild(flower);
+  }
+
+  function handleInteraction(event) {
+    var x = event.clientX;
+    var y = event.clientY;
+
+    if (typeof x !== "number" || typeof y !== "number") return;
+
+    createFlower(x, y);
+  }
+
+  // Pointer Events work across modern iPhone, Android, Windows, Mac and Linux browsers.
+  if (window.PointerEvent) {
+    window.addEventListener("pointerdown", handleInteraction, { passive: true });
+  } else {
+    // Older-browser fallback.
+    window.addEventListener("click", handleInteraction, false);
+  }
+
+  function createSparkles() {
+    for (var i = 0; i < 35; i++) {
+      var sparkle = document.createElement("div");
+      sparkle.className = "sparkle";
+      sparkle.style.left = Math.random() * 100 + "vw";
+      sparkle.style.bottom = Math.random() * 20 + "vh";
+      sparkle.style.animationDelay = Math.random() * 5 + "s";
+      sparkle.style.animationDuration = (Math.random() * 3 + 4) + "s";
+      document.body.appendChild(sparkle);
+    }
+  }
+
+  function start() {
+    var width = window.innerWidth || document.documentElement.clientWidth;
+    var height = window.innerHeight || document.documentElement.clientHeight;
+
+    createFlower(width * 0.5, height * 0.35);
+
+    setTimeout(function () {
+      createFlower(width * 0.3, height * 0.45);
+    }, 400);
+
+    setTimeout(function () {
+      createFlower(width * 0.7, height * 0.4);
+    }, 800);
+
+    createSparkles();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
+</html>
